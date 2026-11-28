@@ -15,7 +15,6 @@ import com.mojang.brigadier.context.CommandContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,9 +32,6 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class BalanceCommandTest {
-    @Mock
-    private Plugin pluginMock;
-
     @Mock
     private Logger loggerMock;
 
@@ -67,7 +63,7 @@ public class BalanceCommandTest {
         when(ctx.getSource()).thenReturn(source);
         when(source.getSender()).thenReturn(playerMock);
 
-        var sut = new BalanceCommand(pluginMock, taskRunner, exceptionMapper, economyService);
+        var sut = new BalanceCommand(taskRunner, exceptionMapper, economyService);
 
         // Act
         var actual = sut.executeWithDefault(ctx);
@@ -100,7 +96,7 @@ public class BalanceCommandTest {
         when(ctx.getArgument("currency", String.class)).thenReturn("COIN");
         when(source.getSender()).thenReturn(playerMock);
 
-        var sut = new BalanceCommand(pluginMock, taskRunner, exceptionMapper, economyService);
+        var sut = new BalanceCommand(taskRunner, exceptionMapper, economyService);
 
         // Act
         var actual = sut.executeWithCurrency(ctx);

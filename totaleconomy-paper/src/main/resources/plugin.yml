@@ -6,6 +6,14 @@ author: Eric
 api-version: 26.2
 softdepend: [Vault]
 commands:
+  teadmin:
+    description: Admin commands for viewing and modifying player balances
+    usage: |
+      /<command> balance <player> [currencyCode]
+      /<command> give <player> <amount> [currencyCode]
+      /<command> take <player> <amount> [currencyCode]
+      /<command> set <player> <amount> [currencyCode]
+    permission: totaleconomy.admin
   balance:
     description: Retrieve the player's balance
     usage: /<command> [currencyCode]

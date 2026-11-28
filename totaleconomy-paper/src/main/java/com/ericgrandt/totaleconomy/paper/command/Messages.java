@@ -20,4 +20,10 @@ public class Messages {
             .append(Component.text(" from "))
             .append(Component.text(fromPlayerName));
     }
+
+    public static Component adminBalance(String targetPlayerName, String currencyName, Component formattedBalance) {
+        return Component.text(targetPlayerName + "'s " + currencyName)
+            .append(Component.text(" Balance: "))
+            .append(formattedBalance);
+    }
 }

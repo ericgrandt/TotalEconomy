@@ -13,23 +13,19 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 
 import java.util.concurrent.CompletableFuture;
 
 public class BalanceCommand {
-    private final Plugin plugin;
     private final AsyncTaskRunner taskRunner;
     private final CommandExceptionMapper exceptionMapper;
     private final EconomyService<TECurrency> economyService;
 
     public BalanceCommand(
-        Plugin plugin,
         AsyncTaskRunner taskRunner,
         CommandExceptionMapper exceptionMapper,
         EconomyService<TECurrency> economyService
     ) {
-        this.plugin = plugin;
         this.taskRunner = taskRunner;
         this.exceptionMapper = exceptionMapper;
         this.economyService = economyService;

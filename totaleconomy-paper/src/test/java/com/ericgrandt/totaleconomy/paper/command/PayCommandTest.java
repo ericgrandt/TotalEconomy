@@ -40,9 +40,6 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class PayCommandTest {
     @Mock
-    private Plugin pluginMock;
-
-    @Mock
     private Logger loggerMock;
 
     @Mock
@@ -87,7 +84,7 @@ public class PayCommandTest {
         when(ctx.getArgument("currency", String.class)).thenReturn("COIN");
         when(source.getSender()).thenReturn(playerMock);
 
-        var sut = new PayCommand(pluginMock, taskRunner, exceptionMapper, economyService);
+        var sut = new PayCommand(taskRunner, exceptionMapper, economyService);
 
         // Act
         var actual = sut.executeWithCurrency(ctx);
@@ -139,7 +136,7 @@ public class PayCommandTest {
         when(ctx.getArgument("amount", Double.class)).thenReturn(1.0);
         when(source.getSender()).thenReturn(playerMock);
 
-        var sut = new PayCommand(pluginMock, taskRunner, exceptionMapper, economyService);
+        var sut = new PayCommand(taskRunner, exceptionMapper, economyService);
 
         // Act
         var actual = sut.executeWithDefault(ctx);
