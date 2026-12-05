@@ -1,0 +1,90 @@
+package com.ericgrandt.totaleconomy.paper.command;
+
+import com.ericgrandt.totaleconomy.common.data.TransactionUtil;
+import com.ericgrandt.totaleconomy.common.testutils.TestTaskRunner;
+import com.ericgrandt.totaleconomy.common.testutils.TestUtils;
+import com.ericgrandt.totaleconomy.data.AccountData;
+import com.ericgrandt.totaleconomy.data.CurrencyData;
+import com.ericgrandt.totaleconomy.data.DatabaseBootstrapper;
+import com.ericgrandt.totaleconomy.paper.mapper.CommandExceptionMapper;
+import com.ericgrandt.totaleconomy.service.CacheService;
+import com.ericgrandt.totaleconomy.service.TEEconomyService;
+import com.ericgrandt.totaleconomy.testutils.TestSeeder;
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
+import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Player;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.Logger;
+
+import java.sql.SQLException;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+public class AdminCommandTest {
+    @Mock
+    private Logger loggerMock;
+
+    @Mock
+    private Player playerMock;
+
+    @Mock
+    private Player targetPlayerMock;
+
+    @Mock
+    private PlayerSelectorArgumentResolver resolverMock;
+
+    private final TestTaskRunner taskRunner = new TestTaskRunner();
+    private final CurrencyData currencyData = new CurrencyData();
+    private final AccountData accountData = new AccountData();
+
+    @Test
+    @Tag("Integration")
+    @SuppressWarnings("unchecked")
+    public void onCommand_AdminBalance_WithCurrencyCodeArgument_ShouldReturnBalanceForCurrency() throws SQLException, CommandSyntaxException {
+        // Arrange
+        var dataSource = TestUtils.startTestDb(true, DatabaseBootstrapper::initSchema);
+        TestSeeder.seedDefaultCurrency(dataSource);
+        var targetAccount = TestSeeder.seedAccount(dataSource, null);
+
+        when(targetPlayerMock.getUniqueId()).thenReturn(UUID.fromString(targetAccount.playerId()));
+        when(targetPlayerMock.getName()).thenReturn("Test User");
+
+        var transactionUtil = new TransactionUtil(dataSource);
+        var exceptionMapper = new CommandExceptionMapper(loggerMock);
+        var cacheService = new CacheService(transactionUtil, currencyData);
+        var economyService = new TEEconomyService(transactionUtil, cacheService, currencyData, accountData);
+
+        var ctx = mock(CommandContext.class);
+        var source = mock(CommandSourceStack.class);
+        when(ctx.getSource()).thenReturn(source);
+        when(ctx.getArgument("player", PlayerSelectorArgumentResolver.class)).thenReturn(resolverMock);
+        when(resolverMock.resolve(any())).thenReturn(List.of(targetPlayerMock));
+        when(ctx.getArgument("currency", String.class)).thenReturn("USD");
+        when(source.getSender()).thenReturn(playerMock);
+
+        var sut = new AdminCommand(taskRunner, exceptionMapper, economyService);
+
+        // Act
+        var actual = sut.executeAdminBalance(ctx);
+        var expected = Command.SINGLE_SUCCESS;
+
+        // Assert
+        assertEquals(expected, actual);
+        verify(playerMock).sendMessage(Messages.adminBalance("Test User", "USD", Component.text("$10.00")));
+    }
+}

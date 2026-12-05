@@ -8,6 +8,7 @@ import com.ericgrandt.totaleconomy.data.AccountData;
 import com.ericgrandt.totaleconomy.data.CurrencyData;
 import com.ericgrandt.totaleconomy.data.Database;
 import com.ericgrandt.totaleconomy.model.TECurrency;
+import com.ericgrandt.totaleconomy.paper.command.AdminCommand;
 import com.ericgrandt.totaleconomy.paper.command.BalanceCommand;
 import com.ericgrandt.totaleconomy.paper.command.PayCommand;
 import com.ericgrandt.totaleconomy.paper.config.ConfigLoader;
@@ -88,13 +89,15 @@ public class TotalEconomy extends JavaPlugin {
     }
 
     private void registerCommands() {
-        var balanceCommand = new BalanceCommand(this, taskRunner, exceptionMapper, economyService);
-        var payCommand = new PayCommand(this, taskRunner, exceptionMapper, economyService);
+        var balanceCommand = new BalanceCommand(taskRunner, exceptionMapper, economyService);
+        var payCommand = new PayCommand(taskRunner, exceptionMapper, economyService);
+        var adminCommand = new AdminCommand(taskRunner, exceptionMapper, economyService);
 
         this.getLifecycleManager().registerEventHandler(
             LifecycleEvents.COMMANDS, commands -> {
                 commands.registrar().register(balanceCommand.build());
                 commands.registrar().register(payCommand.build());
+                commands.registrar().register(adminCommand.build());
             }
         );
     }

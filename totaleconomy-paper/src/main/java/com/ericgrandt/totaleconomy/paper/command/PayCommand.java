@@ -2,6 +2,7 @@ package com.ericgrandt.totaleconomy.paper.command;
 
 import com.ericgrandt.totaleconomy.api.infra.AsyncTaskRunner;
 import com.ericgrandt.totaleconomy.api.service.EconomyService;
+import com.ericgrandt.totaleconomy.model.TECurrency;
 import com.ericgrandt.totaleconomy.paper.mapper.CommandExceptionMapper;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -19,18 +20,15 @@ import org.bukkit.plugin.Plugin;
 import java.math.BigDecimal;
 
 public class PayCommand {
-    private final Plugin plugin;
     private final AsyncTaskRunner taskRunner;
     private final CommandExceptionMapper exceptionMapper;
-    private final EconomyService economyService;
+    private final EconomyService<TECurrency> economyService;
 
     public PayCommand(
-        Plugin plugin,
         AsyncTaskRunner taskRunner,
         CommandExceptionMapper exceptionMapper,
-        EconomyService economyService
+        EconomyService<TECurrency> economyService
     ) {
-        this.plugin = plugin;
         this.taskRunner = taskRunner;
         this.exceptionMapper = exceptionMapper;
         this.economyService = economyService;
