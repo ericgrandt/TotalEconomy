@@ -44,6 +44,7 @@ public class AdminCommand {
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> buildAdminBalanceCommand() {
+        // TODO: Add executes for when no currency is provided. Default to default currency.
         return Commands.literal("balance").then(
             Commands.argument("player", ArgumentTypes.player()).then(
                 Commands.argument("currency", StringArgumentType.string())
