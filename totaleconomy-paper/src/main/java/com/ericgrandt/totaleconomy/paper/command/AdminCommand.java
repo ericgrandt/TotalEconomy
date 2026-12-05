@@ -38,12 +38,12 @@ public class AdminCommand {
     public LiteralCommandNode<CommandSourceStack> build() {
         var adminCommand = Commands.literal("teadmin");
         adminCommand
-            .then(buildBalanceCommand());
+            .then(buildAdminBalanceCommand());
 
         return adminCommand.build();
     }
 
-    private LiteralArgumentBuilder<CommandSourceStack> buildBalanceCommand() {
+    private LiteralArgumentBuilder<CommandSourceStack> buildAdminBalanceCommand() {
         return Commands.literal("balance").then(
             Commands.argument("player", ArgumentTypes.player()).then(
                 Commands.argument("currency", StringArgumentType.string())
