@@ -12,7 +12,7 @@ commands:
       /<command> balance <player> [currencyCode]
       /<command> give <player> <amount> [currencyCode]
       /<command> take <player> <amount> [currencyCode]
-      /<command> set <player> <amount> [currencyCode]
+      /<command> set <player> [currencyCode] <amount>
     permission: totaleconomy.admin
   balance:
     description: Retrieve the player's balance

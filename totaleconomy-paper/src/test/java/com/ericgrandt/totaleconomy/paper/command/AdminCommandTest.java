@@ -123,4 +123,78 @@ public class AdminCommandTest {
         assertEquals(expected, actual);
         verify(playerMock).sendMessage(Messages.adminBalance("Test User", "USD", Component.text("$10.00")));
     }
+
+    @Test
+    @Tag("Integration")
+    @SuppressWarnings("unchecked")
+    public void executeSet_WithCurrencyCodeArgument_ShouldReturnConfirmationMessage() throws SQLException, CommandSyntaxException {
+        // Arrange
+        var dataSource = TestUtils.startTestDb(true, DatabaseBootstrapper::initSchema);
+        TestSeeder.seedDefaultCurrency(dataSource);
+        var coinCurrency = TestSeeder.seedCurrency(dataSource);
+        var targetAccount = TestSeeder.seedAccount(dataSource, coinCurrency.code());
+
+        when(targetPlayerMock.getUniqueId()).thenReturn(UUID.fromString(targetAccount.playerId()));
+        when(targetPlayerMock.getName()).thenReturn("Test User");
+
+        var transactionUtil = new TransactionUtil(dataSource);
+        var exceptionMapper = new CommandExceptionMapper(loggerMock);
+        var cacheService = new CacheService(transactionUtil, currencyData);
+        var economyService = new TEEconomyService(transactionUtil, cacheService, currencyData, accountData);
+
+        var ctx = mock(CommandContext.class);
+        var source = mock(CommandSourceStack.class);
+        when(ctx.getSource()).thenReturn(source);
+        when(ctx.getArgument("player", PlayerSelectorArgumentResolver.class)).thenReturn(resolverMock);
+        when(resolverMock.resolve(any())).thenReturn(List.of(targetPlayerMock));
+        when(ctx.getArgument("currency", String.class)).thenReturn("COIN");
+        when(ctx.getArgument("amount", Double.class)).thenReturn(1d);
+        when(source.getSender()).thenReturn(playerMock);
+
+        var sut = new AdminCommand(taskRunner, exceptionMapper, economyService);
+
+        // Act
+        var actual = sut.executeSet(ctx);
+        var expected = Command.SINGLE_SUCCESS;
+
+        // Assert
+        assertEquals(expected, actual);
+        verify(playerMock).sendMessage(Messages.adminSet("Test User", "COIN", Component.text("1 Coin")));
+    }
+
+    @Test
+    @Tag("Integration")
+    @SuppressWarnings("unchecked")
+    public void executeSet_WithNoCurrencyCodeArgument_ShouldReturnBalanceForDefaultCurrency() throws SQLException, CommandSyntaxException {
+        // Arrange
+        var dataSource = TestUtils.startTestDb(true, DatabaseBootstrapper::initSchema);
+        TestSeeder.seedDefaultCurrency(dataSource);
+        var targetAccount = TestSeeder.seedAccount(dataSource, null);
+
+        when(targetPlayerMock.getUniqueId()).thenReturn(UUID.fromString(targetAccount.playerId()));
+        when(targetPlayerMock.getName()).thenReturn("Test User");
+
+        var transactionUtil = new TransactionUtil(dataSource);
+        var exceptionMapper = new CommandExceptionMapper(loggerMock);
+        var cacheService = new CacheService(transactionUtil, currencyData);
+        var economyService = new TEEconomyService(transactionUtil, cacheService, currencyData, accountData);
+
+        var ctx = mock(CommandContext.class);
+        var source = mock(CommandSourceStack.class);
+        when(ctx.getSource()).thenReturn(source);
+        when(ctx.getArgument("player", PlayerSelectorArgumentResolver.class)).thenReturn(resolverMock);
+        when(resolverMock.resolve(any())).thenReturn(List.of(targetPlayerMock));
+        when(ctx.getArgument("amount", Double.class)).thenReturn(1d);
+        when(source.getSender()).thenReturn(playerMock);
+
+        var sut = new AdminCommand(taskRunner, exceptionMapper, economyService);
+
+        // Act
+        var actual = sut.executeSet(ctx);
+        var expected = Command.SINGLE_SUCCESS;
+
+        // Assert
+        assertEquals(expected, actual);
+        verify(playerMock).sendMessage(Messages.adminSet("Test User", "USD", Component.text("$1.00")));
+    }
 }

@@ -21,9 +21,15 @@ public class Messages {
             .append(Component.text(fromPlayerName));
     }
 
-    public static Component adminBalance(String targetPlayerName, String currencyName, Component formattedBalance) {
-        return Component.text(targetPlayerName + "'s " + currencyName)
+    public static Component adminBalance(String targetPlayerName, String currencyCode, Component formattedBalance) {
+        return Component.text(targetPlayerName + "'s " + currencyCode)
             .append(Component.text(" Balance: "))
+            .append(formattedBalance);
+    }
+
+    public static Component adminSet(String targetPlayerName, String currencyCode, Component formattedBalance) {
+        return Component.text(targetPlayerName + "'s " + currencyCode)
+            .append(Component.text(" balance has been set to "))
             .append(formattedBalance);
     }
 }

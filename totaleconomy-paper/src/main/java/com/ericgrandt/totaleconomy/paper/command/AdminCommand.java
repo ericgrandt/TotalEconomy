@@ -5,6 +5,7 @@ import com.ericgrandt.totaleconomy.api.service.EconomyService;
 import com.ericgrandt.totaleconomy.model.TECurrency;
 import com.ericgrandt.totaleconomy.paper.mapper.CommandExceptionMapper;
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -18,6 +19,8 @@ import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import org.bukkit.entity.Player;
 
+import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public class AdminCommand {
@@ -39,6 +42,8 @@ public class AdminCommand {
         var adminCommand = Commands.literal("teadmin");
         adminCommand
             .then(buildAdminBalanceCommand());
+        adminCommand
+            .then(buildAdminSetCommand());
 
         return adminCommand.build();
     }
@@ -53,17 +58,32 @@ public class AdminCommand {
         );
     }
 
+    private LiteralArgumentBuilder<CommandSourceStack> buildAdminSetCommand() {
+        var amountArg = Commands.argument("amount", DoubleArgumentType.doubleArg())
+                .executes(this::executeSet);
+
+        return Commands.literal("set")
+            .then(Commands.argument("player", ArgumentTypes.player())
+                .then(amountArg)
+                .then(Commands.argument("currency", StringArgumentType.string())
+                    .suggests(this::listCurrencies)
+                    .then(amountArg)
+                )
+            );
+    }
+
+
     int executeBalance(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         var player = (Player) ctx.getSource().getSender();
         var target = ctx.getArgument("player", PlayerSelectorArgumentResolver.class)
             .resolve(ctx.getSource())
             .getFirst();
 
-        var currencyCode = ctx.getArgument("currency", String.class);
+        var currencyCodeOpt = getCurrencyArgValue(ctx);
         taskRunner.runAsync(() -> {
             try {
-                var balanceResult = currencyCode != null ?
-                    economyService.getAccountBalance(target.getUniqueId(), currencyCode) :
+                var balanceResult = currencyCodeOpt.isPresent() ?
+                    economyService.getAccountBalance(target.getUniqueId(), currencyCodeOpt.get()) :
                     economyService.getAccountBalance(target.getUniqueId());
                 var formattedBalance = balanceResult.currency().format(balanceResult.balance());
                 player.sendMessage(Messages.adminBalance(target.getName(), balanceResult.currency().code(), formattedBalance));
@@ -75,8 +95,35 @@ public class AdminCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private int executeSet(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    int executeSet(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        var player = (Player) ctx.getSource().getSender();
+        var target = ctx.getArgument("player", PlayerSelectorArgumentResolver.class)
+            .resolve(ctx.getSource())
+            .getFirst();
+        var amount = BigDecimal.valueOf(ctx.getArgument("amount", Double.class));
+
+        var currencyCodeOpt = getCurrencyArgValue(ctx);
+        taskRunner.runAsync(() -> {
+            try {
+                var setBalanceResult = currencyCodeOpt.isPresent() ?
+                    economyService.setBalance(target.getUniqueId(), currencyCodeOpt.get(), amount) :
+                economyService.setBalance(target.getUniqueId(), amount);
+                var formattedBalance = setBalanceResult.currency().format(setBalanceResult.balance());
+                player.sendMessage(Messages.adminSet(target.getName(), setBalanceResult.currency().code(), formattedBalance));
+            } catch (Exception e) {
+                player.sendMessage(exceptionMapper.handleException(e));
+            }
+        });
+
         return Command.SINGLE_SUCCESS;
+    }
+
+    private Optional<String> getCurrencyArgValue(CommandContext<CommandSourceStack> ctx) {
+        try {
+            return Optional.ofNullable(ctx.getArgument("currency", String.class));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     // TODO: Move to shared command function to dedupe
