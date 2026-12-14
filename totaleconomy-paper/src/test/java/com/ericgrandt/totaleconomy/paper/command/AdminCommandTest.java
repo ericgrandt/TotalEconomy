@@ -55,7 +55,44 @@ public class AdminCommandTest {
     @Test
     @Tag("Integration")
     @SuppressWarnings("unchecked")
-    public void onCommand_AdminBalance_WithCurrencyCodeArgument_ShouldReturnBalanceForCurrency() throws SQLException, CommandSyntaxException {
+    public void executeBalance_WithCurrencyCodeArgument_ShouldReturnBalanceForCurrency() throws SQLException, CommandSyntaxException {
+        // Arrange
+        var dataSource = TestUtils.startTestDb(true, DatabaseBootstrapper::initSchema);
+        TestSeeder.seedDefaultCurrency(dataSource);
+        var coinCurrency = TestSeeder.seedCurrency(dataSource);
+        var targetAccount = TestSeeder.seedAccount(dataSource, coinCurrency.code());
+
+        when(targetPlayerMock.getUniqueId()).thenReturn(UUID.fromString(targetAccount.playerId()));
+        when(targetPlayerMock.getName()).thenReturn("Test User");
+
+        var transactionUtil = new TransactionUtil(dataSource);
+        var exceptionMapper = new CommandExceptionMapper(loggerMock);
+        var cacheService = new CacheService(transactionUtil, currencyData);
+        var economyService = new TEEconomyService(transactionUtil, cacheService, currencyData, accountData);
+
+        var ctx = mock(CommandContext.class);
+        var source = mock(CommandSourceStack.class);
+        when(ctx.getSource()).thenReturn(source);
+        when(ctx.getArgument("player", PlayerSelectorArgumentResolver.class)).thenReturn(resolverMock);
+        when(resolverMock.resolve(any())).thenReturn(List.of(targetPlayerMock));
+        when(ctx.getArgument("currency", String.class)).thenReturn("COIN");
+        when(source.getSender()).thenReturn(playerMock);
+
+        var sut = new AdminCommand(taskRunner, exceptionMapper, economyService);
+
+        // Act
+        var actual = sut.executeBalance(ctx);
+        var expected = Command.SINGLE_SUCCESS;
+
+        // Assert
+        assertEquals(expected, actual);
+        verify(playerMock).sendMessage(Messages.adminBalance("Test User", "COIN", Component.text("10 Coins")));
+    }
+
+    @Test
+    @Tag("Integration")
+    @SuppressWarnings("unchecked")
+    public void executeBalance_WithNoCurrencyCodeArgument_ShouldReturnBalanceForDefaultCurrency() throws SQLException, CommandSyntaxException {
         // Arrange
         var dataSource = TestUtils.startTestDb(true, DatabaseBootstrapper::initSchema);
         TestSeeder.seedDefaultCurrency(dataSource);
@@ -74,13 +111,12 @@ public class AdminCommandTest {
         when(ctx.getSource()).thenReturn(source);
         when(ctx.getArgument("player", PlayerSelectorArgumentResolver.class)).thenReturn(resolverMock);
         when(resolverMock.resolve(any())).thenReturn(List.of(targetPlayerMock));
-        when(ctx.getArgument("currency", String.class)).thenReturn("USD");
         when(source.getSender()).thenReturn(playerMock);
 
         var sut = new AdminCommand(taskRunner, exceptionMapper, economyService);
 
         // Act
-        var actual = sut.executeAdminBalance(ctx);
+        var actual = sut.executeBalance(ctx);
         var expected = Command.SINGLE_SUCCESS;
 
         // Assert

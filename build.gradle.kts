@@ -22,4 +22,11 @@ subprojects {
     java {
         toolchain.languageVersion.set(JavaLanguageVersion.of(25))
     }
+
+    // project.version set in gradle.properties
+    tasks.processResources {
+        filesMatching("plugin.yml") {
+            expand("version" to project.version)
+        }
+    }
 }

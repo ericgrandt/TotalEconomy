@@ -44,33 +44,38 @@ public class AdminCommand {
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> buildAdminBalanceCommand() {
-        // TODO: Add executes for when no currency is provided. Default to default currency.
         return Commands.literal("balance").then(
             Commands.argument("player", ArgumentTypes.player()).then(
                 Commands.argument("currency", StringArgumentType.string())
                     .suggests(this::listCurrencies)
-                    .executes(this::executeAdminBalance)
-            )
+                    .executes(this::executeBalance)
+            ).executes(this::executeBalance)
         );
     }
 
-    int executeAdminBalance(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    int executeBalance(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         var player = (Player) ctx.getSource().getSender();
         var target = ctx.getArgument("player", PlayerSelectorArgumentResolver.class)
             .resolve(ctx.getSource())
             .getFirst();
-        var currencyCode = ctx.getArgument("currency", String.class);
 
+        var currencyCode = ctx.getArgument("currency", String.class);
         taskRunner.runAsync(() -> {
             try {
-                var balanceResult = economyService.getAccountBalance(target.getUniqueId(), currencyCode);
+                var balanceResult = currencyCode != null ?
+                    economyService.getAccountBalance(target.getUniqueId(), currencyCode) :
+                    economyService.getAccountBalance(target.getUniqueId());
                 var formattedBalance = balanceResult.currency().format(balanceResult.balance());
-                player.sendMessage(Messages.adminBalance(target.getName(), currencyCode, formattedBalance));
+                player.sendMessage(Messages.adminBalance(target.getName(), balanceResult.currency().code(), formattedBalance));
             } catch (Exception e) {
                 player.sendMessage(exceptionMapper.handleException(e));
             }
         });
 
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int executeSet(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         return Command.SINGLE_SUCCESS;
     }
 
