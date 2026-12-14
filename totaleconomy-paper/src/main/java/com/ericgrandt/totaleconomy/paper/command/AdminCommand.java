@@ -72,7 +72,6 @@ public class AdminCommand {
             );
     }
 
-
     int executeBalance(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         var player = (Player) ctx.getSource().getSender();
         var target = ctx.getArgument("player", PlayerSelectorArgumentResolver.class)
