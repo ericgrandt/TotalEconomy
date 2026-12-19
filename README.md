@@ -52,9 +52,9 @@ These are the current versions that the latest release was tested against. Older
 
 | Requirement | Version     |
 |-------------|-------------|
-| Minecraft   | 26.2        |
+| Minecraft   | 26.3        |
 | Java        | 25+         |
-| Server      | Paper 26.2  |
+| Server      | Paper 26.3  |
 | MySQL       | 8.0+        |
 
 ## Building from Source

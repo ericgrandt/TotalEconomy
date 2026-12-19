@@ -3,16 +3,16 @@ version: ${version}
 main: com.ericgrandt.totaleconomy.paper.TotalEconomy
 description: All in one economy plugin for Minecraft
 author: Eric
-api-version: 26.2
+api-version: 26.3
 softdepend: [Vault]
 commands:
   teadmin:
     description: Admin commands for viewing and modifying player balances
     usage: |
       /<command> balance <player> [currencyCode]
+      /<command> set <player> <amount> [currencyCode]
       /<command> give <player> <amount> [currencyCode]
       /<command> take <player> <amount> [currencyCode]
-      /<command> set <player> [currencyCode] <amount>
     permission: totaleconomy.admin
   balance:
     description: Retrieve the player's balance

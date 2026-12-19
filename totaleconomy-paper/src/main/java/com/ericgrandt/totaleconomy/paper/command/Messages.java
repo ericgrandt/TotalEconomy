@@ -32,4 +32,12 @@ public class Messages {
             .append(Component.text(" balance has been set to "))
             .append(formattedBalance);
     }
+
+    public static Component adminGive(String targetPlayerName, Component formattedBalance) {
+        return Component.text("You gave " + targetPlayerName).append(Component.text(" ")).append(formattedBalance);
+    }
+
+    public static Component adminTake(String targetPlayerName, Component formattedBalance) {
+        return Component.text("You took ").append(formattedBalance).append(Component.text(" from " + targetPlayerName));
+    }
 }

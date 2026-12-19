@@ -10,7 +10,7 @@ nav_order: 2
 
 | Requirement | Version                                                        |
 |-------------|----------------------------------------------------------------|
-| Server      | [Paper](https://papermc.io/) 26.2 or newer                     |
+| Server      | [Paper](https://papermc.io/) 26.3 or newer                     |
 | Java        | 25 or newer                                                    |
 | Database    | MySQL 8.0 or newer                                             |
 
