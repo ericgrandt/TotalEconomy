@@ -22,7 +22,7 @@ public class CommandExceptionMapper {
                 .text("The provided currency was not found.")
                 .color(NamedTextColor.YELLOW);
             case AccountNotFoundException ignored -> Component
-                .text("You don't have an account for this currency.")
+                .text("The account for this currency was not found.")
                 .color(NamedTextColor.YELLOW);
             case SelfTransferException ignored -> Component
                 .text("You can't pay yourself.")
