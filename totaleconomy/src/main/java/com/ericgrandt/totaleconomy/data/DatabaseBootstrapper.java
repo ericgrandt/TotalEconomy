@@ -10,6 +10,7 @@ public class DatabaseBootstrapper {
     public static void initSchema(Connection conn) throws SQLException {
         createCurrencyTable(conn);
         createAccountTable(conn);
+        createLedgerTable(conn);
     }
 
     public static void initData(Connection conn, TEConfig config) throws SQLException {
@@ -17,7 +18,7 @@ public class DatabaseBootstrapper {
     }
 
     private static void createCurrencyTable(Connection conn) throws SQLException {
-        String sql = """
+        var sql = """
             CREATE TABLE IF NOT EXISTS te_currency (
                 id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
                 code VARCHAR(10) NOT NULL UNIQUE,
@@ -37,7 +38,7 @@ public class DatabaseBootstrapper {
     }
 
     private static void createAccountTable(Connection conn) throws SQLException {
-        String sql = """
+        var sql = """
             CREATE TABLE IF NOT EXISTS te_account (
                 id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
                 player_id VARCHAR(36) NOT NULL,
@@ -46,6 +47,31 @@ public class DatabaseBootstrapper {
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (currency_code) REFERENCES te_currency(code) ON DELETE CASCADE,
                 UNIQUE KEY uk_te_account_player_currency (player_id, currency_code)
+            )
+            """;
+
+        try (var stmt = conn.createStatement()) {
+            stmt.execute(sql);
+        }
+    }
+
+    private static void createLedgerTable(Connection conn) throws SQLException {
+        var sql = """
+            CREATE TABLE IF NOT EXISTS te_ledger (
+                id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                transaction_id VARCHAR(36) NOT NULL,
+                type VARCHAR(16) NOT NULL,
+                source VARCHAR(64) NOT NULL,
+                reason VARCHAR(255),
+                player_id VARCHAR(36) NOT NULL,
+                currency_code VARCHAR(10) NOT NULL,
+                amount DECIMAL(19, 4) NOT NULL,
+                balance_after DECIMAL(19, 4) NOT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (currency_code) REFERENCES te_currency(code),
+                INDEX idx_ledger_player_currency_id (player_id, currency_code, id),
+                INDEX idx_ledger_transaction_id (transaction_id),
+                INDEX idx_ledger_created_at (created_at)
             )
             """;
 
