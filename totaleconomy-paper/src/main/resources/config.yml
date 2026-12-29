@@ -9,3 +9,6 @@ defaultCurrency:
   symbol: $
   fractionalDigits: 2
   startingBalance: 100.00
+ledger:
+  enable: true
+  retentionDays: 30

@@ -2,6 +2,7 @@ package com.ericgrandt.totaleconomy.paper.config;
 
 import com.ericgrandt.totaleconomy.config.DatabaseConfig;
 import com.ericgrandt.totaleconomy.config.DefaultCurrencyConfig;
+import com.ericgrandt.totaleconomy.config.LedgerConfig;
 import com.ericgrandt.totaleconomy.config.TEConfig;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -22,6 +23,10 @@ public class ConfigLoader {
                 fileConfig.getString("defaultCurrency.symbol", "$"),
                 fileConfig.getInt("defaultCurrency.fractionalDigits", 2),
                 BigDecimal.valueOf(fileConfig.getDouble("defaultCurrency.startingBalance", 100))
+            ),
+            new LedgerConfig(
+                fileConfig.getBoolean("ledger.enable", true),
+                fileConfig.getInt("ledger.retentionDays", 30)
             )
         );
     }
