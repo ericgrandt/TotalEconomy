@@ -11,7 +11,7 @@ public class TransactionContextTest {
     @Tag("Unit")
     public void constructor_WithValidSourceAndReason_ShouldNotThrow() {
         // Arrange/Act/Assert
-        new TransactionContext("source", "reason");
+        new TransactionContext("a".repeat(64), "a".repeat(255));
     }
 
     @Test
@@ -50,7 +50,7 @@ public class TransactionContextTest {
     @Tag("Unit")
     public void constructor_WithSourceLengthOverMax_ShouldThrowIllegalArgumentException() {
         // Arrange/Act/Assert
-        var actual = assertThrows(IllegalArgumentException.class, () -> new TransactionContext("a".repeat(67), "reason"));
+        var actual = assertThrows(IllegalArgumentException.class, () -> new TransactionContext("a".repeat(65), "reason"));
 
         assertEquals("source must not be longer than 64 characters", actual.getMessage());
     }
