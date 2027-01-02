@@ -45,7 +45,7 @@ public class AccountData {
         return Optional.empty();
     }
 
-    public boolean withdraw(
+    public Optional<BigDecimal> withdraw(
         Connection conn,
         UUID playerId,
         String currencyCode,
@@ -66,11 +66,16 @@ public class AccountData {
                 stmt.setBigDecimal(4, amount);
             }
 
-            return stmt.executeUpdate() > 0;
+            var updated = stmt.executeUpdate();
+            if (updated == 0) {
+                return Optional.empty();
+            }
         }
+
+        return getAccount(conn, playerId, currencyCode).map(TEAccount::balance);
     }
 
-    public boolean deposit(
+    public Optional<BigDecimal> deposit(
         Connection conn,
         UUID playerId,
         String currencyCode,
@@ -82,8 +87,13 @@ public class AccountData {
             stmt.setString(2, playerId.toString());
             stmt.setString(3, currencyCode);
 
-            return stmt.executeUpdate() > 0;
+            var updated = stmt.executeUpdate();
+            if (updated == 0) {
+                return Optional.empty();
+            }
         }
+
+        return getAccount(conn, playerId, currencyCode).map(TEAccount::balance);
     }
 
     public boolean setBalance(Connection conn, UUID playerId, String currencyCode, BigDecimal amount) throws SQLException {

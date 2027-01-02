@@ -234,7 +234,7 @@ public class TEEconomyServiceTest {
             eq(currency.code()),
             any(),
             eq(true)
-        )).thenReturn(true);
+        )).thenReturn(Optional.of(BigDecimal.ONE));
 
         // Act
         var actual = sut.withdraw(account.playerId(), currency.code(), BigDecimal.TEN);
@@ -295,7 +295,7 @@ public class TEEconomyServiceTest {
             eq(currency.code()),
             any(),
             eq(true)
-        )).thenReturn(false);
+        )).thenReturn(Optional.empty());
 
         // Act/Assert
         assertThrows(
@@ -338,7 +338,7 @@ public class TEEconomyServiceTest {
             eq(currency.code()),
             any(),
             eq(true)
-        )).thenReturn(true);
+        )).thenReturn(Optional.of(BigDecimal.ONE));
 
         // Act
         var actual = sut.withdraw(account.playerId(), BigDecimal.TEN);
@@ -379,7 +379,7 @@ public class TEEconomyServiceTest {
             eq(account.playerId()),
             eq(currency.code()),
             any()
-        )).thenReturn(true);
+        )).thenReturn(Optional.of(BigDecimal.ONE));
 
         // Act
         var actual = sut.deposit(account.playerId(), currency.code(), BigDecimal.TEN);
@@ -439,7 +439,7 @@ public class TEEconomyServiceTest {
             eq(account.playerId()),
             eq(currency.code()),
             any()
-        )).thenReturn(false);
+        )).thenReturn(Optional.empty());
 
         // Act
         var actual = sut.deposit(account.playerId(), currency.code(), BigDecimal.TEN);
@@ -482,7 +482,7 @@ public class TEEconomyServiceTest {
             eq(account.playerId()),
             eq(currency.code()),
             any()
-        )).thenReturn(true);
+        )).thenReturn(Optional.of(BigDecimal.ONE));
 
         // Act
         var actual = sut.deposit(account.playerId(), BigDecimal.TEN);
@@ -530,13 +530,13 @@ public class TEEconomyServiceTest {
             eq(currency.code()),
             any(),
             eq(true)
-        )).thenReturn(true);
+        )).thenReturn(Optional.of(BigDecimal.ONE));
         when(accountDataMock.deposit(
             any(),
             eq(toAccount.playerId()),
             eq(currency.code()),
             any()
-        )).thenReturn(true);
+        )).thenReturn(Optional.of(BigDecimal.ONE));
 
         // Act
         var actual = sut.transfer(fromAccount.playerId(), toAccount.playerId(), currency.code(), BigDecimal.TEN);
@@ -618,7 +618,7 @@ public class TEEconomyServiceTest {
             eq(currency.code()),
             any(),
             eq(true)
-        )).thenReturn(false);
+        )).thenReturn(Optional.empty());
 
         // Act/Assert
         assertThrows(
@@ -668,13 +668,13 @@ public class TEEconomyServiceTest {
             eq(currency.code()),
             any(),
             eq(true)
-        )).thenReturn(true);
+        )).thenReturn(Optional.of(BigDecimal.ONE));
         when(accountDataMock.deposit(
             any(),
             eq(toAccount.playerId()),
             eq(currency.code()),
             any()
-        )).thenReturn(true);
+        )).thenReturn(Optional.of(BigDecimal.ONE));
 
         // Act
         var actual = sut.transfer(fromAccount.playerId(), toAccount.playerId(), BigDecimal.TEN);

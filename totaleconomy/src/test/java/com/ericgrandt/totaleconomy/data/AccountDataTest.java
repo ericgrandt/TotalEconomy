@@ -125,15 +125,11 @@ public class AccountDataTest {
                 BigDecimal.TWO,
                 true
             );
+            var expected = BigDecimal.valueOf(8).setScale(2, RoundingMode.DOWN);
 
-            var actualAccount = sut.getAccount(conn, UUID.fromString(account.playerId()), currency.code())
-                .orElseThrow();
-            var expectedBalance = BigDecimal.valueOf(8).setScale(2, RoundingMode.DOWN);
-
-            assertTrue(actual);
             assertEquals(
-                expectedBalance,
-                actualAccount.balance().setScale(currency.fractionalDigits(), RoundingMode.DOWN)
+                expected,
+                actual.orElseThrow().setScale(currency.fractionalDigits(), RoundingMode.DOWN)
             );
             return null;
         });
@@ -160,14 +156,11 @@ public class AccountDataTest {
                 false
             );
 
-            var actualAccount = sut.getAccount(conn, UUID.fromString(account.playerId()), currency.code())
-                .orElseThrow();
-            var expectedBalance = BigDecimal.valueOf(-5).setScale(2, RoundingMode.DOWN);
+            var expected = BigDecimal.valueOf(-5).setScale(2, RoundingMode.DOWN);
 
-            assertTrue(actual);
             assertEquals(
-                expectedBalance,
-                actualAccount.balance().setScale(currency.fractionalDigits(), RoundingMode.DOWN)
+                expected,
+                actual.orElseThrow().setScale(currency.fractionalDigits(), RoundingMode.DOWN)
             );
             return null;
         });
@@ -175,7 +168,7 @@ public class AccountDataTest {
 
     @Test
     @Tag("Integration")
-    public void withdraw_WithNoRowsUpdated_ShouldReturnFalse() throws SQLException {
+    public void withdraw_WithNoRowsUpdated_ShouldReturnEmpty() throws SQLException {
         // Arrange
         var dataSource = TestUtils.startTestDb(true, DatabaseBootstrapper::initSchema);
         var currency = TestSeeder.seedDefaultCurrency(dataSource);
@@ -187,7 +180,7 @@ public class AccountDataTest {
         util.runInTransaction(conn -> {
             var actual = sut.withdraw(conn, UUID.randomUUID(), currency.code(), BigDecimal.TWO, true);
 
-            assertFalse(actual);
+            assertTrue(actual.isEmpty());
 
             return null;
         });
@@ -213,14 +206,11 @@ public class AccountDataTest {
                 BigDecimal.TWO
             );
 
-            var actualAccount = sut.getAccount(conn, UUID.fromString(account.playerId()), currency.code())
-                .orElseThrow();
-            var expectedBalance = BigDecimal.valueOf(12).setScale(2, RoundingMode.DOWN);
+            var expected = BigDecimal.valueOf(12).setScale(2, RoundingMode.DOWN);
 
-            assertTrue(actual);
             assertEquals(
-                expectedBalance,
-                actualAccount.balance().setScale(currency.fractionalDigits(), RoundingMode.DOWN)
+                expected,
+                actual.orElseThrow().setScale(currency.fractionalDigits(), RoundingMode.DOWN)
             );
             return null;
         });
@@ -228,7 +218,7 @@ public class AccountDataTest {
 
     @Test
     @Tag("Integration")
-    public void deposit_WithNoRowsUpdated_ShouldReturnFalse() throws SQLException {
+    public void deposit_WithNoRowsUpdated_ShouldReturnEmpty() throws SQLException {
         // Arrange
         var dataSource = TestUtils.startTestDb(true, DatabaseBootstrapper::initSchema);
         var currency = TestSeeder.seedDefaultCurrency(dataSource);
@@ -240,7 +230,7 @@ public class AccountDataTest {
         util.runInTransaction(conn -> {
             var actual = sut.deposit(conn, UUID.randomUUID(), currency.code(), BigDecimal.TWO);
 
-            assertFalse(actual);
+            assertTrue(actual.isEmpty());
 
             return null;
         });

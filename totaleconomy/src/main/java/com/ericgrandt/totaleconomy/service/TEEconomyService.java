@@ -104,8 +104,8 @@ public class TEEconomyService implements EconomyService<TECurrency> {
 
                 var account = accountData.getAccount(conn, playerId, currency.code())
                     .orElseThrow(AccountNotFoundException::new);
-                var success = accountData.withdraw(conn, playerId, currency.code(), amount, true);
-                if (!success) {
+                var balanceAfterOpt = accountData.withdraw(conn, playerId, currency.code(), amount, true);
+                if (balanceAfterOpt.isEmpty()) {
                     // TODO: There is a small chance withdraw will fail for a different reason than
                     //  insufficient funds
                     throw new InsufficientFundsException();
@@ -136,8 +136,8 @@ public class TEEconomyService implements EconomyService<TECurrency> {
 
                 var account = accountData.getAccount(conn, playerId, currency.code())
                     .orElseThrow(AccountNotFoundException::new);
-                var success = accountData.deposit(conn, playerId, currency.code(), amount);
-                if (!success) {
+                var balanceAfterOpt = accountData.deposit(conn, playerId, currency.code(), amount);
+                if (balanceAfterOpt.isEmpty()) {
                     return new DepositResult(currency, BigDecimal.ZERO, account.balance());
                 }
 
@@ -171,8 +171,8 @@ public class TEEconomyService implements EconomyService<TECurrency> {
                 accountData.getAccount(conn, fromPlayerId, currency.code()).orElseThrow(AccountNotFoundException::new);
                 accountData.getAccount(conn, toPlayerId, currency.code()).orElseThrow(AccountNotFoundException::new);
 
-                var success = accountData.withdraw(conn, fromPlayerId, currency.code(), amount, true);
-                if (!success) {
+                var balanceAfterOpt = accountData.withdraw(conn, fromPlayerId, currency.code(), amount, true);
+                if (balanceAfterOpt.isEmpty()) {
                     throw new InsufficientFundsException();
                 }
 
